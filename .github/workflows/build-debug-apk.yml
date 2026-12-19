@@ -51,10 +51,15 @@ jobs:
           grep -n "permission.CAMERA" build-work/android/app/src/main/AndroidManifest.xml
 
       - name: Assemble debug APK
-        working-directory: build-work/android
-        run: |
-          chmod +x ./gradlew
-          ./gradlew assembleDebug --max-workers=2 -Dorg.gradle.jvmargs="-Xmx1536m"
+    run: |
+      set -euo pipefail
+      APP_DIR="build-work/android"
+      rm -rf "$APP_DIR/build-work" "$APP_DIR/signed-out"
+      printf 'sdk.dir=%s
+' "$ANDROID_HOME" > "$APP_DIR/local.properties"
+      ls -la "$APP_DIR/capacitor-cordova-android-plugins" build-work/node_modules/@capacitor/android 2>/dev/null || true
+      chmod +x "$APP_DIR/gradlew"
+      (cd "$APP_DIR" && ./gradlew --offline assembleDebug || ./gradlew --stacktrace assembleDebug)
 
       - name: Align and sign APK (v2/v3)
         run: |
